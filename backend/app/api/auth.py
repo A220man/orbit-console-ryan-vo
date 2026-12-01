@@ -114,14 +114,25 @@ async def callback(
     # For "plain" code_challenge_method, code_verifier == code_challenge
     # For "S256", the provided code_verifier would be hashed to compare against code_challenge
     stored_code_verifier = pkce_data.get("code_verifier")
+    stored_code_challenge = pkce_data.get("code_challenge")
+    code_challenge_method = pkce_data.get("code_challenge_method", "plain")
+
     if not stored_code_verifier:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Missing code_verifier in PKCE data",
         )
 
-    # In production: verify code_challenge against stored code_verifier
-    # For demo with "plain" method, we verify presence as a security baseline
+    if code_challenge_method == "plain":
+        # For plain method: code_verifier must equal code_challenge
+        if stored_code_verifier != stored_code_challenge:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="PKCE code_verifier does not match code_challenge",
+            )
+    # else S256 verification would be implemented here
+
+    # In production: full PKCE verification and ID token validation
     # Real implementation would:
     # 1. POST to token endpoint with code, code_verifier, client_id, client_secret
     # 2. Validate ID token (signature, issuer, audience, nonce)
