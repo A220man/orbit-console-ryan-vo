@@ -111,11 +111,14 @@ async def callback(
         )
 
     # Verify code_verifier against stored PKCE data (core PKCE security property)
-    # For "plain" code_challenge_method, code_verifier == code_challenge
+    # For "plain" code_challenge_method, code_verifier must equal code_challenge
     # For "S256", the provided code_verifier would be hashed to compare against code_challenge
     stored_code_verifier = pkce_data.get("code_verifier")
     stored_code_challenge = pkce_data.get("code_challenge")
     code_challenge_method = pkce_data.get("code_challenge_method", "plain")
+
+    # Extract code_verifier from request query parameters
+    code_verifier_from_request = request.query_params.get("code_verifier")
 
     if not stored_code_verifier:
         raise HTTPException(
@@ -125,7 +128,12 @@ async def callback(
 
     if code_challenge_method == "plain":
         # For plain method: code_verifier must equal code_challenge
-        if stored_code_verifier != stored_code_challenge:
+        if code_verifier_from_request is None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Missing code_verifier in request",
+            )
+        if code_verifier_from_request != stored_code_challenge:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="PKCE code_verifier does not match code_challenge",
