@@ -133,7 +133,7 @@ async def callback(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Missing code_verifier in request",
             )
-        if code_verifier_from_request != stored_code_challenge:
+        if code_verifier_from_request != stored_code_verifier:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="PKCE code_verifier does not match code_challenge",
