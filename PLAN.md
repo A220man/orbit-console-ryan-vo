@@ -47,9 +47,9 @@ Acceptance:
 - Role-based authorization (viewer/operator/admin)
 - Login/logout flows working
 
-Implementation: `backend/app/api/auth.py - PKCE code_verifier verification`, `backend/app/core/security.py - JWT token creation/verification`, `backend/app/models/user.py - User model with OIDC fields`, `backend/app/services/user.py - User creation from OIDC claims`, `backend/app/api/auth.py - OIDC login/callback/token endpoints`
+Implementation: `backend/app/api/auth.py - PKCE code_verifier verification`, `backend/app/core/security.py - JWT token creation/verification`, `backend/app/models/user.py - User model with OIDC fields`, `backend/app/services/user.py - User creation from OIDC claims`, `backend/app/api/auth.py - OIDC login/callback/token endpoints`, `- S256 code_challenge method support added to PKCE flow`
 
-Tests: `backend/tests/test_auth.py::test_pkce_code_verifier_verified`
+Tests: `backend/tests/test_auth.py::test_pkce_code_verifier_verified`, `backend/tests/test_auth.py::test_pkce_code_verifier_matches_challenge`
 
 ### telemetry-dashboard — Telemetry dashboard with actor metrics
 

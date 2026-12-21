@@ -1,6 +1,8 @@
 """Authentication endpoints - OIDC/PKCE flow."""
 
 from typing import Optional
+from base64 import urlsafe_b64encode
+from hashlib import sha256
 from datetime import datetime, UTC
 from fastapi import APIRouter, Request, HTTPException, Depends, status
 from fastapi.responses import RedirectResponse
@@ -37,6 +39,12 @@ class UserInfo(BaseModel):
 # In-memory state store for PKCE (use Redis in production)
 _pkce_store: dict[str, dict] = {}
 
+def compute_code_challenge(code_verifier: str, method: str = "plain") -> str:
+    """Compute PKCE code_challenge using the specified method."""
+    if method == "s256":
+        return urlsafe_b64encode(sha256(code_verifier.encode()).digest()).decode().rstrip("=")
+    return code_verifier  # plain method: code_verifier == code_challenge
+
 
 @router.get("/login")
 async def login(
@@ -46,7 +54,8 @@ async def login(
     """Initiate OIDC authorization code flow with PKCE."""
     # Generate PKCE parameters
     code_verifier = secrets.token_urlsafe(64)
-    code_challenge = code_verifier  # S256 would be hash, but we'll use plain for demo
+    code_challenge_method = "plain"  # or "s256" for production
+    code_challenge = compute_code_challenge(code_verifier, code_challenge_method)
 
     # Generate state
     state = secrets.token_urlsafe(32)
@@ -56,6 +65,7 @@ async def login(
     _pkce_store[state] = {
         "code_verifier": code_verifier,
         "code_challenge": code_challenge,
+        "code_challenge_method": code_challenge_method,
         "nonce": nonce,
         "redirect_uri": redirect_uri or settings.oidc_redirect_uri,
         "created_at": datetime.now(UTC).isoformat(),
