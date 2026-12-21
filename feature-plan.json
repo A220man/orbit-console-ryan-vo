@@ -110,10 +110,12 @@
         "backend/app/core/security.py - JWT token creation/verification",
         "backend/app/models/user.py - User model with OIDC fields",
         "backend/app/services/user.py - User creation from OIDC claims",
-        "backend/app/api/auth.py - OIDC login/callback/token endpoints"
+        "backend/app/api/auth.py - OIDC login/callback/token endpoints",
+        "- S256 code_challenge method support added to PKCE flow"
       ],
       "tests": [
-        "backend/tests/test_auth.py::test_pkce_code_verifier_verified"
+        "backend/tests/test_auth.py::test_pkce_code_verifier_verified",
+        "backend/tests/test_auth.py::test_pkce_code_verifier_matches_challenge"
       ]
     },
     {
