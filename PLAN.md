@@ -39,13 +39,14 @@ Tests: `backend/tests/test_actor.py`, `backend/tests/test_api.py`
 
 ### oidc-auth — OIDC authentication with Keycloak
 
-Status: in_progress
+Status: done
 
 Acceptance:
 - SPA PKCE flow with in-memory tokens
 - Backend token validation
 - Role-based authorization (viewer/operator/admin)
 - Login/logout flows working
+- S256 code_challenge method support added to PKCE flow
 
 Implementation: `backend/app/api/auth.py - PKCE code_verifier verification`, `backend/app/core/security.py - JWT token creation/verification`, `backend/app/models/user.py - User model with OIDC fields`, `backend/app/services/user.py - User creation from OIDC claims`, `backend/app/api/auth.py - OIDC login/callback/token endpoints`, `- S256 code_challenge method support added to PKCE flow`
 

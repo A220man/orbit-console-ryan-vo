@@ -54,7 +54,7 @@ async def login(
     """Initiate OIDC authorization code flow with PKCE."""
     # Generate PKCE parameters
     code_verifier = secrets.token_urlsafe(64)
-    code_challenge_method = "plain"  # or "s256" for production
+    code_challenge_method = "s256"  # or "plain" for development/demo
     code_challenge = compute_code_challenge(code_verifier, code_challenge_method)
 
     # Generate state
@@ -148,7 +148,19 @@ async def callback(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="PKCE code_verifier does not match code_challenge",
             )
-    # else S256 verification would be implemented here
+    elif code_challenge_method == "s256":
+        # For S256: code_challenge = base64url(sha256(code_verifier))
+        # Verify by hashing the provided code_verifier and comparing to stored code_challenge
+        import base64
+        import hashlib
+        expected_challenge = base64.urlsafe_b64encode(
+            hashlib.sha256(code_verifier_from_request.encode()).digest()
+        ).decode().rstrip("=")
+        if expected_challenge != stored_code_challenge:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="PKCE code_verifier does not match code_challenge for S256 method",
+            )
 
     # In production: full PKCE verification and ID token validation
     # Real implementation would:
