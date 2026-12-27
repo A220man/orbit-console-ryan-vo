@@ -98,12 +98,13 @@
     {
       "id": "oidc-auth",
       "title": "OIDC authentication with Keycloak",
-      "status": "in_progress",
+      "status": "done",
       "acceptance": [
         "SPA PKCE flow with in-memory tokens",
         "Backend token validation",
         "Role-based authorization (viewer/operator/admin)",
-        "Login/logout flows working"
+        "Login/logout flows working",
+        "S256 code_challenge method support added to PKCE flow"
       ],
       "implementation": [
         "backend/app/api/auth.py - PKCE code_verifier verification",
