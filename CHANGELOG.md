@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.14.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
+## 1.13.1 — S256 PKCE test coverage
+### Added
+- S256 PKCE code_verifier verification test coverage in `test_pkce_code_verifier_s256_verified`
+- Test verifies S256 method: code_verifier hashed with SHA-256 and compared to stored code_challenge
+- Test confirms mismatched code_verifier is rejected for S256 method
+
 ## 1.13.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
